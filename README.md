@@ -77,6 +77,7 @@ Each room has a three-line text representation. Its edges show walls or doors, a
 | `*` | Wall |
 | `-` | North or south door |
 | `\|` | East or west door |
+| `@` | Your hero's current location |
 | `i` | Entrance |
 | `O` | Exit |
 | `H` | Healing potion |
@@ -95,7 +96,7 @@ For example, this room contains the Polymorphism pillar and has doors in all fou
 *-*
 ```
 
-The player’s map hides undiscovered rooms with question marks. Monsters do not currently have a dedicated map symbol.
+The player’s map hides undiscovered rooms with question marks. The `@` marker follows the hero and temporarily covers the current room content symbol. Leaving the room restores its current symbol; the marker does not remove items or change the room. Monsters do not currently have a dedicated map symbol.
 
 ## Saving and Loading
 
