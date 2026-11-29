@@ -25,9 +25,79 @@ import org.junit.jupiter.api.Test;
  * Checks game progress, entrance placement, and movement rules.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-22
+ * @version 2026-11-28
  */
 public class GameStateTest {
+
+    /** Checks the marker in every room without changing contents or the full map. */
+    @Test
+    void testHeroMarkerAtEveryPosition() {
+        final Dungeon dungeon = new Dungeon();
+        final GameState state = new GameState(new Warrior("Map Hero"), dungeon);
+        final String fullMap = dungeon.toString();
+        for (int row = 0; row < dungeon.getRowCount(); row++) {
+            for (int column = 0; column < dungeon.getColumnCount(); column++) {
+                state.setHeroPosition(row, column);
+                state.getCurrentRoom().reveal();
+                assertHeroMarker(state);
+                assertEquals(fullMap, dungeon.toString());
+                final String before = dungeon.toVisibleString();
+                assertThrows(IllegalArgumentException.class,
+                        () -> state.setHeroPosition(-1, 0));
+                assertEquals(before, dungeon.toVisibleString());
+            }
+        }
+    }
+
+    /** Checks normal movement transfers the marker and restores the entrance symbol. */
+    @Test
+    void testHeroMarkerFollowsMovement() {
+        final Dungeon dungeon = new Dungeon();
+        final Warrior hero = new Warrior("Moving Hero");
+        final GameState state = new GameState(hero, dungeon);
+        state.startGame(hero, dungeon);
+        assertHeroMarker(state);
+        final int entranceRow = state.getHeroRow();
+        final int entranceColumn = state.getHeroColumn();
+        for (final Direction direction : Direction.values()) {
+            if (state.moveHero(direction)) {
+                assertHeroMarker(state);
+                final String[] lines = dungeon.toVisibleString().split("\n");
+                final String entranceLine = lines[entranceRow * 3 + 1];
+                assertEquals('i', entranceLine.charAt(entranceColumn * 3 + 1));
+                state.startGame(new Warrior("Restart Hero"), new Dungeon());
+                assertHeroMarker(state);
+                return;
+            }
+        }
+        fail("The entrance must have a passage");
+    }
+
+    /**
+     * Checks the sole marker and every other visible or hidden room center.
+     *
+     * @param theState the state whose map is inspected
+     */
+    private void assertHeroMarker(final GameState theState) {
+        final Dungeon dungeon = theState.getDungeon();
+        final String map = dungeon.toVisibleString();
+        final String[] lines = map.split("\n");
+        assertEquals(map.indexOf('@'), map.lastIndexOf('@'));
+        for (int row = 0; row < dungeon.getRowCount(); row++) {
+            for (int column = 0; column < dungeon.getColumnCount(); column++) {
+                final Room room = dungeon.getRoom(row, column);
+                char expected = '?';
+                if (room.isVisible()) {
+                    expected = room.toString().split("\n")[1].charAt(1);
+                    if (row == theState.getHeroRow() && column == theState.getHeroColumn()) {
+                        expected = '@';
+                    }
+                }
+                assertEquals(expected, lines[row * 3 + 1].charAt(column * 3 + 1));
+            }
+        }
+        assertTrue(map.contains("@"));
+    }
 
     /** Checks the initial entrance and resets progress when starting another game. */
     @Test
@@ -339,6 +409,7 @@ public class GameStateTest {
                 new ByteArrayInputStream(bytes.toByteArray()))) {
             restored = (GameState) input.readObject();
         }
+        assertHeroMarker(restored);
         assertNotSame(state, restored);
         assertNotSame(hero, restored.getHero());
         assertNotSame(dungeon, restored.getDungeon());

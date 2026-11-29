@@ -14,7 +14,7 @@ import java.util.Random;
  * Places special rooms, pillars, and monsters, validates connectivity, and draws the map.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-22
+ * @version 2026-11-28
  */
 public class Dungeon implements Serializable {
 
@@ -38,6 +38,12 @@ public class Dungeon implements Serializable {
 
     /** Random number generator used for room placement and maze generation. */
     private static final Random RANDOM = new Random();
+
+    /** Display marker for the hero's current room. */
+    private static final char HERO_SYMBOL = '@';
+
+    /** Current room for the map overlay; GameState restores it after loading. */
+    private transient Room myHeroRoom;
 
     /** Row of the entrance. */
     private int myEntranceRow;
@@ -171,21 +177,30 @@ public class Dungeon implements Serializable {
     }
 
     /**
-     * Places the entrance, exit, and each pillar in distinct randomly chosen rooms.
+     * Places the entrance and exit in distinct edge rooms and pillars in remaining rooms.
      * Called before passage generation; selecting and removing positions prevents overlap.
      */
     private void placeSpecialRooms() {
         final int width = myRooms[0].length;
         final List<Integer> positions = new ArrayList<>();
+        final List<Integer> edgePositions = new ArrayList<>();
         for (int position = 0; position < myRooms.length * width; position++) {
             positions.add(position);
+            final int row = position / width;
+            final int column = position % width;
+            if (row == 0 || row == myRooms.length - 1
+                    || column == 0 || column == width - 1) {
+                edgePositions.add(position);
+            }
         }
-        final int entrance = positions.remove(RANDOM.nextInt(positions.size()));
+        final int entrance = edgePositions.remove(RANDOM.nextInt(edgePositions.size()));
+        positions.remove(Integer.valueOf(entrance));
         myEntranceRow = entrance / width;
         myEntranceColumn = entrance % width;
         getEntrance().setMyEntrance(true);
 
-        final int exit = positions.remove(RANDOM.nextInt(positions.size()));
+        final int exit = edgePositions.remove(RANDOM.nextInt(edgePositions.size()));
+        positions.remove(Integer.valueOf(exit));
         myRooms[exit / width][exit % width].setExit(true);
         for (final Pillar pillar : Pillar.values()) {
             final int position = positions.remove(RANDOM.nextInt(positions.size()));
@@ -261,12 +276,25 @@ public class Dungeon implements Serializable {
 
     /**
      * Draws the player's map, hiding unrevealed rooms with question marks.
-     * Revealed rooms show their current doors and contents. Drawing does not reveal rooms.
+     * The hero's room shows @ instead of its content symbol; room contents are unchanged.
+     * Other revealed rooms show their contents. Drawing does not reveal rooms.
      *
      * @return the visible map without a trailing newline
      */
     public String toVisibleString() {
         return buildMap(false);
+    }
+
+    /**
+     * Updates the map marker without changing room contents or visibility.
+     * GameState calls this when the hero's position changes or a save is loaded.
+     *
+     * @param theRow the hero's row
+     * @param theColumn the hero's column
+     * @throws IllegalArgumentException if the coordinates are outside the dungeon
+     */
+    void setHeroRoom(final int theRow, final int theColumn) {
+        myHeroRoom = getRoom(theRow, theColumn);
     }
 
     /**
@@ -298,6 +326,12 @@ public class Dungeon implements Serializable {
             String roomText = HIDDEN_ROOM;
             if (theShowAll || room.isVisible()) {
                 roomText = room.toString();
+                if (!theShowAll && room == myHeroRoom) {
+                    final StringBuilder markedRoom = new StringBuilder(roomText);
+                    final int center = ROOM_DRAWING_HEIGHT + 2;
+                    markedRoom.setCharAt(center, HERO_SYMBOL);
+                    roomText = markedRoom.toString();
+                }
             }
             roomTextRows.add(roomText.split("\n"));
         }
@@ -316,7 +350,7 @@ public class Dungeon implements Serializable {
      * Also supports a separate traversal of existing doors to validate connectivity.
      *
      * @author Kevin Munoz-Rivera
-     * @version 2026-11-22
+     * @version 2026-11-28
      */
     private static final class MazeGenerator {
 

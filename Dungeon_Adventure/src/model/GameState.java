@@ -4,6 +4,8 @@
  */
 package model;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.EnumSet;
 
@@ -13,7 +15,7 @@ import java.util.EnumSet;
  * Gameplay decides when to move, fight, collect items, and change phases.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-22
+ * @version 2026-11-28
  */
 public class GameState implements Serializable {
 
@@ -278,6 +280,21 @@ public class GameState implements Serializable {
         }
         myHeroRow = theRow;
         myHeroColumn = theColumn;
+        myDungeon.setHeroRoom(theRow, theColumn);
+    }
+
+    /**
+     * Restores the map marker from the saved position, including older save files.
+     * The marker is display information; the saved coordinates remain authoritative.
+     *
+     * @param theInput the saved game data
+     * @throws IOException if the saved data cannot be read
+     * @throws ClassNotFoundException if a saved class is unavailable
+     */
+    private void readObject(final ObjectInputStream theInput)
+            throws IOException, ClassNotFoundException {
+        theInput.defaultReadObject();
+        myDungeon.setHeroRoom(myHeroRow, myHeroColumn);
     }
 
     /**

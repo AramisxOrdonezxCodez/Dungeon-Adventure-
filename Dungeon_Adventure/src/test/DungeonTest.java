@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 import model.Direction;
 import model.Dungeon;
+import model.GameState;
 import model.Gremlin;
 import model.Item;
 import model.Monster;
@@ -26,7 +27,7 @@ import org.junit.jupiter.api.Test;
  * Tests dungeon generation, room integration, visibility, and invalid requests.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-22
+ * @version 2026-11-24
  */
 public class DungeonTest {
 
@@ -49,6 +50,39 @@ public class DungeonTest {
         assertNotNull(entrance);
         assertTrue(entrance.getIsEntrance());
         assertFalse(entrance.getIsExit());
+    }
+
+    /** Checks both special rooms stay on the edge and the hero starts at the entrance. */
+    @Test
+    void testEntranceExitAndHeroOnEdge() {
+        final int generations = 100;
+        for (int generation = 0; generation < generations; generation++) {
+            final Dungeon dungeon = new Dungeon();
+            final GameState state = new GameState(new Warrior("Edge Hero"), dungeon);
+            int entrances = 0;
+            int exits = 0;
+            for (int row = 0; row < dungeon.getRowCount(); row++) {
+                for (int column = 0; column < dungeon.getColumnCount(); column++) {
+                    final Room room = dungeon.getRoom(row, column);
+                    if (room.getIsEntrance() || room.getIsExit()) {
+                        assertTrue(row == 0 || row == dungeon.getRowCount() - 1
+                                || column == 0 || column == dungeon.getColumnCount() - 1,
+                                "Entrance and exit must be on an outside edge");
+                        assertFalse(room.getIsEntrance() && room.getIsExit());
+                    }
+                    if (room.getIsEntrance()) {
+                        entrances++;
+                        assertSame(room, state.getCurrentRoom());
+                        assertTrue(room.isVisible());
+                    }
+                    if (room.getIsExit()) {
+                        exits++;
+                    }
+                }
+            }
+            assertEquals(1, entrances);
+            assertEquals(1, exits);
+        }
     }
 
     /** Checks that an out-of-bounds room request is rejected. */
