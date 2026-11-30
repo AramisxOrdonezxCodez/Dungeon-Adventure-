@@ -9,6 +9,7 @@ import data.MonsterDatabase;
 import data.MonsterFactory;
 import data.SaveService;
 import java.io.IOException;
+import controller.InputMappingContext.Action;
 import java.util.Scanner;
 import model.Direction;
 import model.Dungeon;
@@ -41,19 +42,27 @@ public class DungeonAdventure {
             Find the four Pillars of OO (Abstraction, Encapsulation,
             Inheritance, Polymorphism) and escape through the exit.""";
 
+    /** Controls for the main menu. */
+    private static final InputMappingContext MENU_CONTROLS = InputMappingContext.mainMenu();
+
+    /** Controls used while exploring. */
+    private static final InputMappingContext EXPLORATION_CONTROLS =
+            InputMappingContext.exploration();
+
+    /** Controls used on the hero's combat turns. */
+    private static final InputMappingContext COMBAT_CONTROLS = InputMappingContext.combat();
+
+    /** Controls for yes-or-no questions. */
+    private static final InputMappingContext CONFIRM_CONTROLS =
+            InputMappingContext.confirmation();
+
+    /** Key shown to the player for opening the command list. */
+    private static final String HELP_KEY = EXPLORATION_CONTROLS.getKeys(Action.HELP).get(0);
+
     /** Commands available while exploring, with the map legend. */
-    private static final String HELP = """
-            Commands:
-              w, a, s, d   move up, left, down, or right
-              h            drink a healing potion
-              v            drink a vision potion
-              m            show the map
-              i            show your hero and inventory
-              save         save the game
-              load         load a saved game
-              help         show these commands
-              q            quit to the main menu
-            Map: i = entrance, O = exit, A/E/I/P = pillar, H = healing potion,
+    private static final String HELP = "Commands:\n" + EXPLORATION_CONTROLS.describe() + """
+
+            Map: @ = Player, i = entrance, O = exit, A/E/I/P = pillar, H = healing potion,
                  V = vision potion, X = pit, M = multiple items, ? = unexplored""";
 
     /** The game being played, or null before the first game starts. */
@@ -104,14 +113,15 @@ public class DungeonAdventure {
             myView.displayMessage("");
             myView.displayMainMenu();
             final String choice = readLine();
-            if (choice == null || "3".equals(choice)) {
+            final Action action = MENU_CONTROLS.resolve(choice);
+            if (choice == null || action == Action.EXIT) {
                 running = false;
-            } else if ("1".equals(choice)) {
+            } else if (action == Action.NEW_GAME) {
                 startNewGame();
-            } else if ("2".equals(choice)) {
+            } else if (action == Action.LOAD_GAME) {
                 load();
             } else {
-                myView.displayMessage("Please choose 1, 2, or 3.");
+                myView.displayMessage("Please choose a menu option.");
             }
             if (running && myState != null && myState.getPhase() == GamePhase.EXPLORATION) {
                 playGame();
@@ -198,7 +208,7 @@ public class DungeonAdventure {
      */
     private void playGame() {
         while (myState.getPhase() == GamePhase.EXPLORATION) {
-            final String input = prompt("\nWhat now? (help for commands)");
+            final String input = prompt("\nWhat now? (" + HELP_KEY + " for commands)");
             if (input == null) {
                 myState.setPhase(GamePhase.MAIN_MENU);
             } else {
@@ -213,20 +223,26 @@ public class DungeonAdventure {
      * @param theInput the command the player typed
      */
     private void handleCommand(final String theInput) {
-        switch (theInput.toLowerCase()) {
-            case "w", "up" -> move(Direction.NORTH);
-            case "s", "down" -> move(Direction.SOUTH);
-            case "a", "left" -> move(Direction.WEST);
-            case "d", "right" -> move(Direction.EAST);
-            case "h", "heal" -> useHealingPotion();
-            case "v", "vision" -> useVisionPotion();
-            case "m", "map" -> myView.displayDungeon(myState.getDungeon());
-            case "i", "inventory" -> showHeroStatus();
-            case "save" -> save();
-            case "load" -> load();
-            case "help", "?" -> myView.displayMessage(HELP);
-            case "q", "quit" -> quitToMenu();
-            default -> myView.displayMessage("Unknown command. Type help for commands.");
+        final Action action = EXPLORATION_CONTROLS.resolve(theInput);
+        if (action == null) {
+            myView.displayMessage("Unknown command. Type " + HELP_KEY + " for commands.");
+        } else {
+            switch (action) {
+                case MOVE_UP -> move(Direction.NORTH);
+                case MOVE_DOWN -> move(Direction.SOUTH);
+                case MOVE_LEFT -> move(Direction.WEST);
+                case MOVE_RIGHT -> move(Direction.EAST);
+                case HEAL -> useHealingPotion();
+                case VISION -> useVisionPotion();
+                case MAP -> myView.displayDungeon(myState.getDungeon());
+                case INVENTORY -> showHeroStatus();
+                case SAVE -> save();
+                case LOAD -> load();
+                case HELP -> myView.displayMessage(HELP);
+                case QUIT -> quitToMenu();
+                default -> myView.displayMessage("Unknown command. Type " + HELP_KEY
+                        + " for commands.");
+            }
         }
     }
 
@@ -331,16 +347,17 @@ public class DungeonAdventure {
         while (!turnTaken) {
             myView.displayCombatMenu();
             final String choice = readLine();
-            if (choice == null || "1".equals(choice)) {
+            final Action action = COMBAT_CONTROLS.resolve(choice);
+            if (choice == null || action == Action.ATTACK) {
                 myView.displayMessage(hero.attack(theMonster));
                 turnTaken = true;
-            } else if ("2".equals(choice)) {
+            } else if (action == Action.SPECIAL) {
                 myView.displayMessage(hero.specialSkill(theMonster));
                 turnTaken = true;
-            } else if ("3".equals(choice)) {
+            } else if (action == Action.POTION) {
                 turnTaken = drinkHealingPotion();
             } else {
-                myView.displayMessage("Please choose 1, 2, or 3.");
+                myView.displayMessage("Please choose one of the options.");
             }
         }
     }
@@ -517,8 +534,10 @@ public class DungeonAdventure {
      * @return true if the player answered yes; false otherwise
      */
     private boolean confirm(final String theQuestion) {
-        final String answer = prompt(theQuestion + " (y/n)");
-        return answer != null && answer.toLowerCase().startsWith("y");
+        final String answer = prompt(theQuestion + " ("
+                + CONFIRM_CONTROLS.getKeys(Action.YES).get(0) + "/"
+                + CONFIRM_CONTROLS.getKeys(Action.NO).get(0) + ")");
+        return CONFIRM_CONTROLS.resolve(answer) == Action.YES;
     }
 
     /**
