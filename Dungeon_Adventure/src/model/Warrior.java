@@ -71,7 +71,7 @@ public class Warrior extends Hero {
         }
         final int damage = RANDOM.nextInt(MAX_CRUSHING_DAMAGE - MIN_CRUSHING_DAMAGE + 1)
                 + MIN_CRUSHING_DAMAGE;
-        theOpponent.takeDamage(damage);
+        theOpponent.takeDamage(damage, DamageType.COMBAT);
         return getName() + " lands a Crushing Blow on " + theOpponent.getName()
                 + " for " + damage + " damage.";
     }

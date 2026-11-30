@@ -61,15 +61,17 @@ public abstract class Hero extends DungeonCharacter {
     }
 
     /**
-     * Rolls to block the attack. If the block fails, hit points
-     * are reduced by the given amount, stopping at zero.
+     * Reduces hit points by the given amount, stopping at zero.
+     * Combat damage is blocked entirely if the hero's block roll succeeds;
+     * other damage types cannot be blocked.
      *
      * @param theAmount the damage to take
+     * @param theType the source of the damage
      */
     @Override
-    public void takeDamage(final int theAmount) {
-        if (RANDOM.nextDouble() >= myChanceToBlock) {
-            super.takeDamage(theAmount);
+    public void takeDamage(final int theAmount, final DamageType theType) {
+        if (theType != DamageType.COMBAT || RANDOM.nextDouble() >= myChanceToBlock) {
+            super.takeDamage(theAmount, theType);
         }
     }
 

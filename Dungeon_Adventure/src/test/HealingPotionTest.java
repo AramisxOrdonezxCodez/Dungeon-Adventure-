@@ -31,14 +31,14 @@ public class HealingPotionTest {
     @Test
     void testHealingPotionDoesNotExceedMaxHealth() {
         final Hero hero = createTestHero();
-        hero.setHitPoints(98);
+        hero.setHitPoints(hero.getMaxHitPoints() - 2);
 
         hero.getInventory().addItem(
                 new Item("Healing Potion", "Restores health.")
         );
 
         assertTrue(hero.useHealingPotion());
-        assertEquals(100, hero.getHitPoints());
+        assertEquals(hero.getMaxHitPoints(), hero.getHitPoints());
     }
 
     @Test

@@ -89,7 +89,7 @@ public abstract class DungeonCharacter implements Serializable {
             result = myName + " attacks " + theOpponent.getName() + " but misses.";
         } else {
             final int damage = RANDOM.nextInt(myMaxDamage - myMinDamage + 1) + myMinDamage;
-            theOpponent.takeDamage(damage);
+            theOpponent.takeDamage(damage, DamageType.COMBAT);
             result = myName + " hits " + theOpponent.getName() + " for " + damage
                     + " damage.";
         }
@@ -98,10 +98,16 @@ public abstract class DungeonCharacter implements Serializable {
 
     /**
      * Reduces hit points by the given amount, stopping at zero.
+     * Subclasses may react differently depending on the damage type.
      *
      * @param theAmount the damage to take
+     * @param theType the source of the damage
+     * @throws IllegalArgumentException if the damage type is null
      */
-    public void takeDamage(final int theAmount) {
+    public void takeDamage(final int theAmount, final DamageType theType) {
+        if (theType == null) {
+            throw new IllegalArgumentException("Damage type must not be null.");
+        }
         setHitPoints(myHitPoints - theAmount);
     }
 

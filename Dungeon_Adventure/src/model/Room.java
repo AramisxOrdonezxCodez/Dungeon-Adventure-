@@ -193,7 +193,7 @@ public class Room implements Serializable {
 
     /**
      * Applies this room's pit damage to the hero if a pit is present.
-     * Changes hit points directly so combat blocking does not prevent pit damage.
+     * Pit damage is environmental, so combat blocking does not prevent it.
      * Hit points cannot fall below zero. Each call represents one pit encounter.
      *
      * @param theHero the hero encountering the room
@@ -202,7 +202,7 @@ public class Room implements Serializable {
     public void applyPit(final Hero theHero) {
         validateHero(theHero);
         if (myHasPit) {
-            theHero.setHitPoints(theHero.getHitPoints() - myPitDamage);
+            theHero.takeDamage(myPitDamage, DamageType.ENVIRONMENTAL);
         }
     }
 

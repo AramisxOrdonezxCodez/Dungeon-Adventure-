@@ -7,6 +7,7 @@ package test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import data.MonsterDefinition;
+import model.DamageType;
 import model.Direction;
 import model.Hero;
 import model.Item;
@@ -140,19 +141,22 @@ public class RoomTest {
         assertEquals(damage, room.getMyPitDamage());
     }
 
-    /** Checks that pit damage never calls the combat method that allows blocking. */
+    /** Checks that pit damage is environmental, so it can never be blocked. */
     @Test
     void testPitDamageCannotBeBlocked() {
         final Room room = createPitRoom();
         final Warrior hero = new Warrior("Test Warrior") {
             /**
-             * Fails if pit damage is sent through the combat damage method.
+             * Fails if pit damage is sent as combat damage, which allows blocking.
              *
-             * @param theAmount the attempted combat damage
+             * @param theAmount the damage taken
+             * @param theType the source of the damage
              */
             @Override
-            public void takeDamage(final int theAmount) {
-                fail("Pit damage must bypass the combat blocking method.");
+            public void takeDamage(final int theAmount, final DamageType theType) {
+                assertEquals(DamageType.ENVIRONMENTAL, theType,
+                        "Pit damage must not use the blockable combat type.");
+                super.takeDamage(theAmount, theType);
             }
         };
         final int healthBefore = hero.getHitPoints();

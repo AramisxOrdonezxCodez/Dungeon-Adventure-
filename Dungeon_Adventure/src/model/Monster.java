@@ -49,15 +49,16 @@ public class Monster extends DungeonCharacter {
     }
 
     /**
-     * Reduces hit points by the given amount, then tries to heal
-     * if the monster survived.
+     * Reduces hit points by the given amount. After surviving combat
+     * damage, the monster tries to heal.
      *
      * @param theAmount the damage to take
+     * @param theType the source of the damage
      */
     @Override
-    public void takeDamage(final int theAmount) {
-        super.takeDamage(theAmount);
-        if (isAlive()) {
+    public void takeDamage(final int theAmount, final DamageType theType) {
+        super.takeDamage(theAmount, theType);
+        if (theType == DamageType.COMBAT && isAlive()) {
             tryHeal();
         }
     }
