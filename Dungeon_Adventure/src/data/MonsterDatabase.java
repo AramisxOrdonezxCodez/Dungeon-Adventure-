@@ -63,9 +63,9 @@ public class MonsterDatabase {
 
     /** Monsters written to a new, empty database. */
     private static final MonsterDefinition[] DEFAULT_MONSTERS = {
-        new MonsterDefinition("Ogre", "Ogre", 200, 2, 0.6, 30, 60, 0.1, 30, 60),
-        new MonsterDefinition("Gremlin", "Gremlin", 70, 5, 0.8, 15, 30, 0.4, 20, 40),
-        new MonsterDefinition("Skeleton", "Skeleton", 100, 3, 0.8, 30, 50, 0.3, 30, 50)
+        new MonsterDefinition("Ogre", "Ogre", 200, 2, 0.7, 30, 60, 0.1, 20, 40),
+        new MonsterDefinition("Gremlin", "Gremlin", 50, 5, 0.8, 5, 10, 0.1, 10, 15),
+        new MonsterDefinition("Skeleton", "Skeleton", 75, 3, 0.8, 15, 30, 0.3, 25, 35)
     };
 
     /**

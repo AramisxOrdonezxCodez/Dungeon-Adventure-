@@ -62,7 +62,8 @@ public class DungeonAdventure {
     /** Commands available while exploring, with the map legend. */
     private static final String HELP = "Commands:\n" + EXPLORATION_CONTROLS.describe() + """
 
-            Map: @ = Player, i = entrance, O = exit, A/E/I/P = pillar, H = healing potion,
+            Map: * = Wall, _ / | = Door
+                 @ = Player, i = entrance, O = exit, A/E/I/P = pillar, H = healing potion,
                  V = vision potion, X = pit, M = multiple items, ? = unexplored""";
 
     /** The game being played, or null before the first game starts. */
@@ -321,10 +322,18 @@ public class DungeonAdventure {
             for (int turn = 0; turn < heroTurns && theMonster.isAlive(); turn++) {
                 showCombatStatus(theMonster);
                 takeCombatTurn(theMonster);
+                showMonsterHealing(theMonster);
             }
             for (int turn = 0; turn < monsterTurns && theMonster.isAlive()
                     && hero.isAlive(); turn++) {
-                myView.displayMessage(theMonster.attack(hero));
+                final String result = theMonster.attack(hero);
+                if (hero.collectBlocks() > 0) {
+                    myView.displayMessage(theMonster.getName() + " attacks "
+                            + hero.getName() + ", but " + hero.getName()
+                            + " blocks the attack!");
+                } else {
+                    myView.displayMessage(result);
+                }
             }
         }
         if (!theMonster.isAlive()) {
@@ -332,6 +341,19 @@ public class DungeonAdventure {
             myView.displayMessage("You defeated the " + theMonster.getName() + "!");
         }
         myState.setPhase(GamePhase.EXPLORATION);
+    }
+
+    /**
+     * Tells the player if the monster healed itself after the hero's action.
+     *
+     * @param theMonster the monster being fought
+     */
+    private void showMonsterHealing(final Monster theMonster) {
+        final int healed = theMonster.collectHealing();
+        if (healed > 0) {
+            myView.displayMessage("The " + theMonster.getName() + " heals itself for "
+                    + healed + " hit points.");
+        }
     }
 
     /**

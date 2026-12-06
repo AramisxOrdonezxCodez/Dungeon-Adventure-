@@ -4,6 +4,7 @@ package test;
 import view.GameView;
 import model.Dungeon;
 import model.Item;
+import model.Priestess;
 import model.Warrior;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -114,7 +115,7 @@ public class GameViewTest {
      */
     @Test
     void testDisplayEmptyInventory() {
-        final Warrior hero = new Warrior("Test Hero");
+        final Priestess hero = new Priestess("Test Hero");
 
         final String output = captureOutput(
                 () -> myView.displayInventory(hero));

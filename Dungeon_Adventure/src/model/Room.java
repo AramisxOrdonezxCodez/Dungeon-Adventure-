@@ -131,7 +131,7 @@ public class Room implements Serializable {
         }
 
         final Item healingPotion = new Item(Hero.HEALING_POTION_NAME,
-                "Restores 5-15 health points.");
+                "Restores 50 health points.");
 
         theHero.getInventory().addItem(healingPotion);
         myHasHealingPotion = false;

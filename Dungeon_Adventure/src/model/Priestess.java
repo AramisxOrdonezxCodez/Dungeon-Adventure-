@@ -24,22 +24,25 @@ public class Priestess extends Hero {
     private static final int ATTACK_SPEED = 5;
 
     /** Probability that a normal attack lands. */
-    private static final double CHANCE_TO_HIT = 0.7;
+    private static final double CHANCE_TO_HIT = 0.8;
 
     /** Minimum damage of a normal attack. */
-    private static final int MIN_DAMAGE = 25;
+    private static final int MIN_DAMAGE = 30;
 
     /** Maximum damage of a normal attack. */
-    private static final int MAX_DAMAGE = 45;
+    private static final int MAX_DAMAGE = 40;
+
+    /** Probability that a landed attack is a critical hit. */
+    private static final double CHANCE_TO_CRIT = 0.15;
 
     /** Probability of blocking an attack. */
-    private static final double CHANCE_TO_BLOCK = 0.3;
+    private static final double CHANCE_TO_BLOCK = 0.1;
 
     /** Minimum hit points restored by the heal skill. */
-    private static final int MIN_SKILL_HEAL = 25;
+    private static final int MIN_SKILL_HEAL = 20;
 
     /** Maximum hit points restored by the heal skill. */
-    private static final int MAX_SKILL_HEAL = 45;
+    private static final int MAX_SKILL_HEAL = 40;
 
     /** Random number generator shared by all priestesses. */
     private static final Random RANDOM = new Random();
@@ -51,7 +54,7 @@ public class Priestess extends Hero {
      */
     public Priestess(final String theName) {
         super(theName, HIT_POINTS, ATTACK_SPEED, CHANCE_TO_HIT,
-              MIN_DAMAGE, MAX_DAMAGE, CHANCE_TO_BLOCK);
+              MIN_DAMAGE, MAX_DAMAGE, CHANCE_TO_BLOCK, CHANCE_TO_CRIT);
     }
 
     /**

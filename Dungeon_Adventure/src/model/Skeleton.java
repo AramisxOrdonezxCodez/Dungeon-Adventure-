@@ -19,7 +19,7 @@ public class Skeleton extends Monster {
 
     /** The stats shared by every skeleton. */
     private static final MonsterDefinition DEFINITION =
-            new MonsterDefinition("Skeleton", "Skeleton", 100, 3, 0.8, 30, 50, 0.3, 30, 50);
+            new MonsterDefinition("Skeleton", "Skeleton", 75, 3, 0.8, 15, 30, 0.3, 25, 35);
 
     /**
      * Constructs a skeleton at full health.

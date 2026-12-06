@@ -17,6 +17,7 @@ import model.Dungeon;
 import model.GamePhase;
 import model.GameState;
 import model.Pillar;
+import model.Priestess;
 import model.Room;
 import model.Warrior;
 import org.junit.jupiter.api.Test;
@@ -334,7 +335,7 @@ public class GameStateTest {
     @Test
     void testMovementDoesNotProcessRoomEvents() {
         final Dungeon dungeon = new Dungeon();
-        final Warrior hero = new Warrior("Hero");
+        final Priestess hero = new Priestess("Hero");
         final GameState state = new GameState(hero, dungeon);
         state.startGame(hero, dungeon);
         final Room entrance = state.getCurrentRoom();

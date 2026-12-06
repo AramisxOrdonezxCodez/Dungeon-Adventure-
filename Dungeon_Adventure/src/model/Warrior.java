@@ -27,34 +27,41 @@ public class Warrior extends Hero {
     private static final double CHANCE_TO_HIT = 0.8;
 
     /** Minimum damage of a normal attack. */
-    private static final int MIN_DAMAGE = 35;
+    private static final int MIN_DAMAGE = 50;
 
     /** Maximum damage of a normal attack. */
     private static final int MAX_DAMAGE = 60;
 
+    /** Probability that a landed attack is a critical hit. */
+    private static final double CHANCE_TO_CRIT = 0.1;
+
     /** Probability of blocking an attack. */
-    private static final double CHANCE_TO_BLOCK = 0.2;
+    private static final double CHANCE_TO_BLOCK = 0.15;
 
     /** Probability that a Crushing Blow lands. */
-    private static final double CRUSHING_BLOW_CHANCE = 0.4;
+    private static final double CRUSHING_BLOW_CHANCE = 0.5;
 
     /** Minimum damage of a Crushing Blow. */
-    private static final int MIN_CRUSHING_DAMAGE = 75;
+    private static final int MIN_CRUSHING_DAMAGE = 125;
 
     /** Maximum damage of a Crushing Blow. */
     private static final int MAX_CRUSHING_DAMAGE = 175;
+
+    /** Description of the starting healing potion. */
+    private static final String HEALING_POTION_DESCRIPTION = "Restores 50 health points.";
 
     /** Random number generator shared by all warriors. */
     private static final Random RANDOM = new Random();
 
     /**
-     * Constructs a warrior at full health with an empty inventory.
+     * Constructs a warrior at full health, carrying a single healing potion.
      *
      * @param theName the display name
      */
     public Warrior(final String theName) {
         super(theName, HIT_POINTS, ATTACK_SPEED, CHANCE_TO_HIT,
-              MIN_DAMAGE, MAX_DAMAGE, CHANCE_TO_BLOCK);
+              MIN_DAMAGE, MAX_DAMAGE, CHANCE_TO_BLOCK, CHANCE_TO_CRIT);
+        getInventory().addItem(new Item(HEALING_POTION_NAME, HEALING_POTION_DESCRIPTION));
     }
 
     /**

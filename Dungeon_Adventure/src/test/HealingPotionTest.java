@@ -2,7 +2,7 @@ package test;
 import model.Hero;
 import model.Item;
 import model.Room;
-import model.Warrior;
+import model.Priestess;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -10,13 +10,13 @@ import static org.junit.jupiter.api.Assertions.*;
 public class HealingPotionTest {
 
     private Hero createTestHero() {
-        return new Warrior("Test Hero");
+        return new Priestess("Test Hero");
     }
 
     @Test
     void testHealingPotionRestoresHealth() {
         final Hero hero = createTestHero();
-        hero.setHitPoints(50);
+        hero.setHitPoints(20);
 
         hero.getInventory().addItem(
                 new Item("Healing Potion", "Restores health.")
@@ -24,8 +24,7 @@ public class HealingPotionTest {
 
         assertTrue(hero.useHealingPotion());
 
-        assertTrue(hero.getHitPoints() >= 55);
-        assertTrue(hero.getHitPoints() <= 65);
+        assertEquals(70, hero.getHitPoints());
     }
 
     @Test

@@ -31,6 +31,9 @@ public class Monster extends DungeonCharacter {
     /** Maximum hit points restored by a heal. */
     private final int myMaxHeal;
 
+    /** Hit points healed since the last call to collectHealing. */
+    private int myPendingHealing;
+
     /**
      * Constructs a monster at full health using the stats in a definition.
      *
@@ -91,6 +94,19 @@ public class Monster extends DungeonCharacter {
     }
 
     /**
+     * Returns the hit points this monster has healed since this method was
+     * last called, then resets the count. This lets the game report healing
+     * that happens as a side effect of taking damage.
+     *
+     * @return the hit points healed, or 0 if the monster did not heal
+     */
+    public int collectHealing() {
+        final int healed = myPendingHealing;
+        myPendingHealing = 0;
+        return healed;
+    }
+
+    /**
      * Rolls against the chance to heal. On success, restores a random
      * amount of hit points between the minimum and maximum heal.
      *
@@ -101,7 +117,9 @@ public class Monster extends DungeonCharacter {
         if (RANDOM.nextDouble() >= myChanceToHeal) {
             result = false;
         } else {
+            final int before = getHitPoints();
             heal(RANDOM.nextInt(myMaxHeal - myMinHeal + 1) + myMinHeal);
+            myPendingHealing += getHitPoints() - before;
         }
         return result;
     }

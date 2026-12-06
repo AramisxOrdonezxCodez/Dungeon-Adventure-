@@ -19,7 +19,7 @@ public class Ogre extends Monster {
 
     /** The stats shared by every ogre. */
     private static final MonsterDefinition DEFINITION =
-            new MonsterDefinition("Ogre", "Ogre", 200, 2, 0.6, 30, 60, 0.1, 30, 60);
+            new MonsterDefinition("Ogre", "Ogre", 200, 2, 0.7, 30, 60, 0.1, 20, 40);
 
     /**
      * Constructs an ogre at full health.

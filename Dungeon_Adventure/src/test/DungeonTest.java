@@ -18,6 +18,7 @@ import model.Item;
 import model.Monster;
 import model.Ogre;
 import model.Pillar;
+import model.Priestess;
 import model.Room;
 import model.Skeleton;
 import model.Warrior;
@@ -156,7 +157,7 @@ public class DungeonTest {
         final int[][] positions = {{2, 2}, {0, 0}, {0, 2}};
         for (final int[] position : positions) {
             final Dungeon dungeon = new Dungeon();
-            final Warrior hero = new Warrior("Test Warrior");
+            final Priestess hero = new Priestess("Test Warrior");
             hero.getInventory().addItem(new Item("Vision Potion", "Reveals nearby rooms."));
             hero.getInventory().addItem(new Item("Vision Potion", "Reveals nearby rooms."));
             assertTrue(dungeon.useVisionPotion(hero, position[0], position[1]));
@@ -179,7 +180,7 @@ public class DungeonTest {
     @Test
     void testInvalidVisionRequestPreservesPotion() {
         final Dungeon dungeon = new Dungeon();
-        final Warrior hero = new Warrior("Test Warrior");
+        final Priestess hero = new Priestess("Test Warrior");
         hero.getInventory().addItem(new Item("Vision Potion", "Reveals nearby rooms."));
         final String before = dungeon.toVisibleString();
         assertThrows(IllegalArgumentException.class,
@@ -335,7 +336,7 @@ public class DungeonTest {
     @Test
     void testAllCoordinateBoundaries() {
         final Dungeon dungeon = new Dungeon();
-        final Warrior hero = new Warrior("Boundary Hero");
+        final Priestess hero = new Priestess("Boundary Hero");
         final Item potion = new Item("Vision Potion", "Keep until a valid request.");
         hero.getInventory().addItem(potion);
         final String before = dungeon.toVisibleString();
@@ -388,7 +389,7 @@ public class DungeonTest {
     @Test
     void testVisionPotionExhaustionPreservesOtherItems() {
         final Dungeon dungeon = new Dungeon();
-        final Warrior hero = new Warrior("Potion Hero");
+        final Priestess hero = new Priestess("Potion Hero");
         final Item healing = new Item("Healing Potion", "Keep this potion.");
         hero.getInventory().addItem(healing);
         hero.getInventory().addItem(new Item("Vision Potion", "Reveal nearby rooms."));

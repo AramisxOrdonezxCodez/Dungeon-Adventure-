@@ -367,7 +367,7 @@ public class RoomTest {
     @Test
     void testCollectAbsentPotions() {
         final Room room = createEmptyRoom();
-        final Hero hero = new Warrior("Collector");
+        final Hero hero = new Priestess("Collector");
         final Item existing = new Item("Existing item", "Keep this item.");
         hero.getInventory().addItem(existing);
         hero.setHitPoints(50);
@@ -382,7 +382,7 @@ public class RoomTest {
     @Test
     void testHealingPotionCollectedOnlyOnce() {
         final Room room = createPotionRoom(true);
-        final Hero hero = new Warrior("Collector");
+        final Hero hero = new Priestess("Collector");
         hero.setHitPoints(50);
         final boolean vision = room.getMyHasVisionPotion();
         final boolean pit = room.getMyHasPit();
@@ -407,7 +407,7 @@ public class RoomTest {
     @Test
     void testVisionPotionCollectedOnlyOnce() {
         final Room room = createPotionRoom(false);
-        final Hero hero = new Warrior("Collector");
+        final Hero hero = new Priestess("Collector");
         final boolean healing = room.getHasHealingPotion();
         final boolean pit = room.getMyHasPit();
         final int damage = room.getMyPitDamage();

@@ -11,8 +11,7 @@ import java.util.Map;
 
 /**
  * Maps what the player types to game actions for one situation, such as
- * exploring or fighting. Every control in the game is defined in the
- * factory methods of this class, so changing a key only happens here.
+ * exploring or fighting. Every control in the game is defined in this class.
  * Input is matched without regard to case or surrounding spaces.
  *
  * @author Zachary Adams
