@@ -5,6 +5,7 @@
 package model;
 
 import java.io.IOException;
+import java.io.InvalidObjectException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.EnumSet;
@@ -15,7 +16,7 @@ import java.util.EnumSet;
  * Gameplay decides when to move, fight, collect items, and change phases.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-28
+ * @version 2026-12-06
  */
 public class GameState implements Serializable {
 
@@ -100,22 +101,12 @@ public class GameState implements Serializable {
     }
 
     /**
-     * Places the hero at the entrance and reveals that room.
-     *
-     * @throws IllegalStateException if the dungeon does not contain its entrance
+     * Places the hero at the stored entrance coordinates and reveals that room.
+     * Uses constant time instead of searching every room in the dungeon.
      */
     private void placeHeroAtEntrance() {
-        final Room entrance = myDungeon.getEntrance();
-        for (int row = 0; row < myDungeon.getRowCount(); row++) {
-            for (int column = 0; column < myDungeon.getColumnCount(); column++) {
-                if (myDungeon.getRoom(row, column) == entrance) {
-                    setHeroPosition(row, column);
-                    entrance.reveal();
-                    return;
-                }
-            }
-        }
-        throw new IllegalStateException("Dungeon entrance was not found.");
+        setHeroPosition(myDungeon.getEntranceRow(), myDungeon.getEntranceColumn());
+        myDungeon.getEntrance().reveal();
     }
 
     /**
@@ -284,16 +275,27 @@ public class GameState implements Serializable {
     }
 
     /**
-     * Restores the map marker from the saved position, including older save files.
+     * Validates required saved fields and restores the map marker, including older saves.
      * The marker is display information; the saved coordinates remain authoritative.
      *
      * @param theInput the saved game data
+     * @throws InvalidObjectException if required fields or the saved position are invalid
      * @throws IOException if the saved data cannot be read
      * @throws ClassNotFoundException if a saved class is unavailable
      */
     private void readObject(final ObjectInputStream theInput)
             throws IOException, ClassNotFoundException {
         theInput.defaultReadObject();
+        if (myHero == null || myDungeon == null || myPhase == null
+                || myCollectedPillars == null) {
+            throw new InvalidObjectException("Saved game is missing required information.");
+        }
+        if (!isInsideDungeon(myHeroRow, myHeroColumn)) {
+            throw new InvalidObjectException("Saved hero position is outside the dungeon.");
+        }
+        if (myDungeon.getRoom(myHeroRow, myHeroColumn) == null) {
+            throw new InvalidObjectException("Saved hero position does not contain a room.");
+        }
         myDungeon.setHeroRoom(myHeroRow, myHeroColumn);
     }
 

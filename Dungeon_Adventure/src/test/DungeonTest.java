@@ -6,6 +6,7 @@ package test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.Field;
 import java.util.ArrayDeque;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -28,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * Tests dungeon generation, room integration, visibility, and invalid requests.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-24
+ * @version 2026-12-06
  */
 public class DungeonTest {
 
@@ -73,6 +74,10 @@ public class DungeonTest {
                     }
                     if (room.getIsEntrance()) {
                         entrances++;
+                        assertEquals(row, dungeon.getEntranceRow());
+                        assertEquals(column, dungeon.getEntranceColumn());
+                        assertEquals(row, state.getHeroRow());
+                        assertEquals(column, state.getHeroColumn());
                         assertSame(room, state.getCurrentRoom());
                         assertTrue(room.isVisible());
                     }
@@ -83,6 +88,30 @@ public class DungeonTest {
             }
             assertEquals(1, entrances);
             assertEquals(1, exits);
+        }
+    }
+
+    /** Checks every map character is preserved except the hero's center symbol. */
+    @Test
+    void testVisibleMapPreservesFullDrawing() {
+        final Dungeon dungeon = new Dungeon();
+        final GameState state = new GameState(new Warrior("Map Hero"), dungeon);
+        for (int row = 0; row < dungeon.getRowCount(); row++) {
+            for (int column = 0; column < dungeon.getColumnCount(); column++) {
+                dungeon.getRoom(row, column).reveal();
+            }
+        }
+        final String full = dungeon.toString();
+        final int textRowLength = dungeon.getColumnCount() * 3 + 1;
+        for (int row = 0; row < dungeon.getRowCount(); row++) {
+            for (int column = 0; column < dungeon.getColumnCount(); column++) {
+                state.setHeroPosition(row, column);
+                final StringBuilder expected = new StringBuilder(full);
+                expected.setCharAt((row * 3 + 1) * textRowLength + column * 3 + 1, '@');
+                assertEquals(expected.toString(), dungeon.toVisibleString());
+                assertEquals(full, dungeon.toString());
+                assertFalse(dungeon.toVisibleString().endsWith("\n"));
+            }
         }
     }
 
@@ -264,6 +293,50 @@ public class DungeonTest {
             assertEquals(EnumSet.allOf(Pillar.class), pillars);
             assertEquals(25, rooms.size());
         }
+    }
+
+    /**
+     * Checks an isolated room fails validation and a later traversal starts fresh.
+     *
+     * @throws ReflectiveOperationException if the grid cannot be accessed for this test
+     */
+    @Test
+    void testTraversalRejectsDisconnectedRoom() throws ReflectiveOperationException {
+        final Dungeon dungeon = new Dungeon();
+        final Field field = Dungeon.class.getDeclaredField("myRooms");
+        field.setAccessible(true);
+        final Room[][] rooms = (Room[][]) field.get(dungeon);
+        int row = 0;
+        if (dungeon.getEntranceRow() == 0) {
+            row = 1;
+        }
+        final Room original = rooms[row][0];
+        rooms[row][0] = new Room();
+        assertFalse(dungeon.isTraversable());
+        assertFalse(dungeon.isTraversable());
+        rooms[row][0] = original;
+        assertTrue(dungeon.isTraversable());
+    }
+
+    /** Checks cyclic passages count each room once and repeated checks stay independent. */
+    @Test
+    void testTraversalCountsCyclicRoomsOnce() {
+        final Dungeon dungeon = new Dungeon();
+        for (int row = 0; row < dungeon.getRowCount(); row++) {
+            for (int column = 0; column < dungeon.getColumnCount(); column++) {
+                final Room room = dungeon.getRoom(row, column);
+                if (row + 1 < dungeon.getRowCount()) {
+                    room.addDoor(Direction.SOUTH);
+                    dungeon.getRoom(row + 1, column).addDoor(Direction.NORTH);
+                }
+                if (column + 1 < dungeon.getColumnCount()) {
+                    room.addDoor(Direction.EAST);
+                    dungeon.getRoom(row, column + 1).addDoor(Direction.WEST);
+                }
+            }
+        }
+        assertTrue(dungeon.isTraversable());
+        assertTrue(dungeon.isTraversable());
     }
 
     /** Checks connectivity independently of isTraversable and requires maze dead ends. */
