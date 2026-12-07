@@ -18,7 +18,7 @@ public class Priestess extends Hero {
     private static final long serialVersionUID = 1L;
 
     /** Starting and maximum hit points. */
-    private static final int HIT_POINTS = 75;
+    private static final int HIT_POINTS = 70;
 
     /** Attack speed. */
     private static final int ATTACK_SPEED = 5;
@@ -33,13 +33,13 @@ public class Priestess extends Hero {
     private static final int MAX_DAMAGE = 40;
 
     /** Probability that a landed attack is a critical hit. */
-    private static final double CHANCE_TO_CRIT = 0.15;
+    private static final double CHANCE_TO_CRIT = 0.20;
 
     /** Probability of blocking an attack. */
     private static final double CHANCE_TO_BLOCK = 0.1;
 
     /** Minimum hit points restored by the heal skill. */
-    private static final int MIN_SKILL_HEAL = 20;
+    private static final int MIN_SKILL_HEAL = 30;
 
     /** Maximum hit points restored by the heal skill. */
     private static final int MAX_SKILL_HEAL = 40;
