@@ -9,8 +9,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InvalidObjectException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.lang.reflect.Field;
 import java.util.EnumSet;
 import model.Direction;
 import model.Dungeon;
@@ -26,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * Checks game progress, entrance placement, and movement rules.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-28
+ * @version 2026-12-06
  */
 public class GameStateTest {
 
@@ -107,6 +109,8 @@ public class GameStateTest {
         final GameState state = new GameState(new Warrior("First"), first);
         assertEquals(GamePhase.MAIN_MENU, state.getPhase());
         assertSame(first.getEntrance(), state.getCurrentRoom());
+        assertEquals(first.getEntranceRow(), state.getHeroRow());
+        assertEquals(first.getEntranceColumn(), state.getHeroColumn());
         assertTrue(state.getCurrentRoom().isVisible());
         assertFalse(state.canSave());
         state.addPillar(Pillar.ABSTRACTION);
@@ -117,6 +121,8 @@ public class GameStateTest {
         assertSame(hero, state.getHero());
         assertSame(second, state.getDungeon());
         assertSame(second.getEntrance(), state.getCurrentRoom());
+        assertEquals(second.getEntranceRow(), state.getHeroRow());
+        assertEquals(second.getEntranceColumn(), state.getHeroColumn());
         assertTrue(state.getCurrentRoom().isVisible());
         assertEquals(GamePhase.EXPLORATION, state.getPhase());
         assertTrue(state.getCollectedPillars().isEmpty());
@@ -382,6 +388,85 @@ public class GameStateTest {
         assertFalse(state.hasAllPillars());
         assertTrue(state.getCollectedPillars().isEmpty());
         assertEquals(EnumSet.of(Pillar.ABSTRACTION), snapshot);
+    }
+
+    /**
+     * Checks missing saved fields are rejected as loading errors.
+     * Test-only reflection creates invalid data that public setters correctly reject.
+     *
+     * @throws ReflectiveOperationException if a test field cannot be accessed
+     * @throws IOException if the test data cannot be written
+     */
+    @Test
+    void testLoadRejectsMissingFields() throws ReflectiveOperationException, IOException {
+        final String[] fields = {"myHero", "myDungeon", "myPhase", "myCollectedPillars"};
+        for (final String name : fields) {
+            final GameState state = new GameState(new Warrior("Saved Hero"), new Dungeon());
+            final Field field = GameState.class.getDeclaredField(name);
+            field.setAccessible(true);
+            field.set(state, null);
+            assertInvalidSave(state);
+        }
+    }
+
+    /**
+     * Checks negative and upper-bound saved coordinates are rejected before marker setup.
+     *
+     * @throws ReflectiveOperationException if a test field cannot be accessed
+     * @throws IOException if the test data cannot be written
+     */
+    @Test
+    void testLoadRejectsInvalidCoordinates()
+            throws ReflectiveOperationException, IOException {
+        final String[] fields = {"myHeroRow", "myHeroColumn"};
+        final int[] invalid = {-1, 5, Integer.MIN_VALUE, Integer.MAX_VALUE};
+        for (final String name : fields) {
+            for (final int value : invalid) {
+                final GameState state = new GameState(
+                        new Warrior("Saved Hero"), new Dungeon());
+                final Field field = GameState.class.getDeclaredField(name);
+                field.setAccessible(true);
+                field.setInt(state, value);
+                assertInvalidSave(state);
+            }
+        }
+    }
+
+    /**
+     * Checks a saved position cannot point to a missing room.
+     *
+     * @throws ReflectiveOperationException if the room grid cannot be accessed
+     * @throws IOException if the test data cannot be written
+     */
+    @Test
+    void testLoadRejectsMissingCurrentRoom()
+            throws ReflectiveOperationException, IOException {
+        final Dungeon dungeon = new Dungeon();
+        final GameState state = new GameState(new Warrior("Saved Hero"), dungeon);
+        final Field field = Dungeon.class.getDeclaredField("myRooms");
+        field.setAccessible(true);
+        final Room[][] rooms = (Room[][]) field.get(dungeon);
+        rooms[state.getHeroRow()][state.getHeroColumn()] = null;
+        assertInvalidSave(state);
+    }
+
+    /**
+     * Serializes malformed test data in memory and checks the loading exception.
+     *
+     * @param theState the deliberately invalid test state
+     * @throws IOException if the test data cannot be written
+     */
+    private void assertInvalidSave(final GameState theState) throws IOException {
+        final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+            output.writeObject(theState);
+        }
+        try (ObjectInputStream input = new ObjectInputStream(
+                new ByteArrayInputStream(bytes.toByteArray()))) {
+            final InvalidObjectException error = assertThrows(InvalidObjectException.class,
+                    () -> input.readObject());
+            assertFalse(error.getMessage().isBlank());
+        }
     }
 
     /**

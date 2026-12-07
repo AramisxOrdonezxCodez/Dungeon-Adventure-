@@ -14,9 +14,15 @@ import java.util.Random;
  * Stores a monster supplied by the game; item collection and effects remain separate.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-22
+ * @version 2026-12-06
  */
 public class Room implements Serializable {
+
+    /** Number of text lines in a room drawing. */
+    static final int DRAWING_HEIGHT = 3;
+
+    /** Symbol for the hero in the visible map. */
+    private static final char HERO_SYMBOL = '@';
 
     /** Version identifier for serialized rooms. */
     private static final long serialVersionUID = 1L;
@@ -465,15 +471,38 @@ public class Room implements Serializable {
      */
     @Override
     public String toString() {
-        final char north = getDoorSymbol(Direction.NORTH);
-        final char south = getDoorSymbol(Direction.SOUTH);
-        final char east = getDoorSymbol(Direction.EAST);
-        final char west = getDoorSymbol(Direction.WEST);
-
         final StringBuilder result = new StringBuilder();
-        result.append('*').append(north).append('*').append('\n');
-        result.append(west).append(getContentSymbol()).append(east).append('\n');
-        result.append('*').append(south).append('*');
+        for (int line = 0; line < DRAWING_HEIGHT; line++) {
+            if (line > 0) {
+                result.append('\n');
+            }
+            appendDrawingLine(result, line, false);
+        }
         return result.toString();
+    }
+
+    /**
+     * Appends one room line directly, without allocating a separate room string.
+     * The marker changes only the displayed center, never the room contents.
+     * Called within the model with a valid drawing line.
+     *
+     * @param theResult the destination for the drawing
+     * @param theLine the line index from zero through two
+     * @param theShowHero true to display the hero in the center of this room
+     */
+    void appendDrawingLine(final StringBuilder theResult, final int theLine,
+                           final boolean theShowHero) {
+        if (theLine == 0) {
+            theResult.append('*').append(getDoorSymbol(Direction.NORTH)).append('*');
+        } else if (theLine == 1) {
+            char center = getContentSymbol();
+            if (theShowHero) {
+                center = HERO_SYMBOL;
+            }
+            theResult.append(getDoorSymbol(Direction.WEST)).append(center);
+            theResult.append(getDoorSymbol(Direction.EAST));
+        } else {
+            theResult.append('*').append(getDoorSymbol(Direction.SOUTH)).append('*');
+        }
     }
 }

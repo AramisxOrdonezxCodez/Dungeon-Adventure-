@@ -14,7 +14,7 @@ import java.util.Random;
  * Places special rooms, pillars, and monsters, validates connectivity, and draws the map.
  *
  * @author Kevin Munoz-Rivera
- * @version 2026-11-28
+ * @version 2026-12-06
  */
 public class Dungeon implements Serializable {
 
@@ -27,20 +27,14 @@ public class Dungeon implements Serializable {
     /** Number of columns in the default dungeon. */
     private static final int WIDTH = 5;
 
-    /** Number of text lines used to draw one room. */
-    private static final int ROOM_DRAWING_HEIGHT = 3;
-
-    /** Drawing used to hide an unrevealed room's doors and contents. */
-    private static final String HIDDEN_ROOM = "???\n???\n???";
+    /** One text line used to hide an unrevealed room. */
+    private static final String HIDDEN_ROOM_LINE = "???";
 
     /** Number of monster types available for room placement. */
     private static final int MONSTER_TYPES = 3;
 
     /** Random number generator used for room placement and maze generation. */
     private static final Random RANDOM = new Random();
-
-    /** Display marker for the hero's current room. */
-    private static final char HERO_SYMBOL = '@';
 
     /** Current room for the map overlay; GameState restores it after loading. */
     private transient Room myHeroRoom;
@@ -251,6 +245,24 @@ public class Dungeon implements Serializable {
     }
 
     /**
+     * Returns the stored entrance row without searching the rooms.
+     *
+     * @return the zero-based entrance row
+     */
+    public int getEntranceRow() {
+        return myEntranceRow;
+    }
+
+    /**
+     * Returns the stored entrance column without searching the rooms.
+     *
+     * @return the zero-based entrance column
+     */
+    public int getEntranceColumn() {
+        return myEntranceColumn;
+    }
+
+    /**
      * Checks actual door connections after generation using a fresh traversal.
      * Requiring every room to be reachable also checks the exit and all pillars.
      * Does not change player visibility or room contents.
@@ -320,27 +332,18 @@ public class Dungeon implements Serializable {
      */
     private void appendRoomRow(final StringBuilder theResult, final int theRow,
                                final boolean theShowAll) {
-        final List<String[]> roomTextRows = new ArrayList<>();
-        for (int column = 0; column < myRooms[theRow].length; column++) {
-            final Room room = myRooms[theRow][column];
-            String roomText = HIDDEN_ROOM;
-            if (theShowAll || room.isVisible()) {
-                roomText = room.toString();
-                if (!theShowAll && room == myHeroRoom) {
-                    final StringBuilder markedRoom = new StringBuilder(roomText);
-                    final int center = ROOM_DRAWING_HEIGHT + 2;
-                    markedRoom.setCharAt(center, HERO_SYMBOL);
-                    roomText = markedRoom.toString();
-                }
-            }
-            roomTextRows.add(roomText.split("\n"));
-        }
-        for (int line = 0; line < ROOM_DRAWING_HEIGHT; line++) {
+        for (int line = 0; line < Room.DRAWING_HEIGHT; line++) {
             if (theResult.length() > 0) {
                 theResult.append('\n');
             }
-            for (final String[] roomLines : roomTextRows) {
-                theResult.append(roomLines[line]);
+            for (int column = 0; column < myRooms[theRow].length; column++) {
+                final Room room = myRooms[theRow][column];
+                if (theShowAll || room.isVisible()) {
+                    room.appendDrawingLine(theResult, line,
+                            !theShowAll && room == myHeroRoom);
+                } else {
+                    theResult.append(HIDDEN_ROOM_LINE);
+                }
             }
         }
     }
@@ -350,7 +353,7 @@ public class Dungeon implements Serializable {
      * Also supports a separate traversal of existing doors to validate connectivity.
      *
      * @author Kevin Munoz-Rivera
-     * @version 2026-11-28
+     * @version 2026-12-06
      */
     private static final class MazeGenerator {
 
@@ -359,6 +362,9 @@ public class Dungeon implements Serializable {
 
         /** Tracks generation visits separately from player visibility. */
         private final boolean[][] myVisited;
+
+        /** Number of distinct rooms reached by this generator or traversal. */
+        private int myVisitedCount;
 
         /**
          * Prepares a fresh visited grid for generation or validation.
@@ -389,6 +395,7 @@ public class Dungeon implements Serializable {
          */
         private void buildMaze(final int theRow, final int theColumn) {
             myVisited[theRow][theColumn] = true;
+            myVisitedCount++;
             final List<Direction> neighbors = getNeighbors(theRow, theColumn);
 
             while (!neighbors.isEmpty()) {
@@ -414,6 +421,7 @@ public class Dungeon implements Serializable {
          */
         private void visitPassages(final int theRow, final int theColumn) {
             myVisited[theRow][theColumn] = true;
+            myVisitedCount++;
             for (final Direction direction : getNeighbors(theRow, theColumn)) {
                 final int nextRow = getNextRow(theRow, direction);
                 final int nextColumn = getNextColumn(theColumn, direction);
@@ -431,14 +439,7 @@ public class Dungeon implements Serializable {
          * @return true if every room was visited; false otherwise
          */
         private boolean allRoomsVisited() {
-            for (int row = 0; row < myVisited.length; row++) {
-                for (int column = 0; column < myVisited[row].length; column++) {
-                    if (!myVisited[row][column]) {
-                        return false;
-                    }
-                }
-            }
-            return true;
+            return myVisitedCount == myRooms.length * myRooms[0].length;
         }
 
         /**
